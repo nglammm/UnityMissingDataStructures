@@ -1,12 +1,14 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace General.DataStructures.BST
 {
-    public class AVLTree<T> where T : IComparable<T>
+    public class AVLTree<T> : IEnumerable<T> where T : IComparable<T>
     {
         // we will always lean to the right successor 
         // (max value smaller than current)
-        public AVLTreeNode<T> Root; // guaranteed to not be null.
+        public AVLTreeNode<T> Root;
 
         protected int _numOfNodes = 0;
 
@@ -51,7 +53,7 @@ namespace General.DataStructures.BST
 
         public bool Contains(T value)
         {
-            return Root.Contains(value);
+            return Root != null && Root.Contains(value);
         }
 
         public bool Remove(T value)
@@ -103,6 +105,8 @@ namespace General.DataStructures.BST
 
         public T GetMin()
         {
+            if (Root == null) return default;
+
             var current = Root;
 
             while (current.Left != null)
@@ -115,6 +119,8 @@ namespace General.DataStructures.BST
 
         public T GetMax()
         {
+            if (Root == null) return default;
+            
             var current = Root;
 
             while (current.Right != null)
@@ -264,6 +270,60 @@ namespace General.DataStructures.BST
             int hL = node.Left?.Height ?? 0;
             int hR = node.Right?.Height ?? 0;
             node.Height = Math.Max(hL, hR) + 1;
+        }
+
+        // for min
+        public IEnumerable<T> GetAscending()
+        {
+            Stack<AVLTreeNode<T>> stack = new();
+            var current = Root;
+
+            while (current != null || stack.Count > 0)
+            {
+                // go left as far as possible
+                while (current != null)
+                {
+                    stack.Push(current);
+                    current = current.Left;
+                }
+
+                current = stack.Pop();
+                // return it
+                yield return current.Value;
+                current = current.Right;
+            }
+        }
+
+        // for max
+        public IEnumerable<T> GetDescending()
+        {
+            Stack<AVLTreeNode<T>> stack = new();
+            var current = Root;
+
+            while (current != null || stack.Count > 0)
+            {
+                // go right as far as possible
+                while (current != null)
+                {
+                    stack.Push(current);
+                    current = current.Right;
+                }
+
+                current = stack.Pop();
+                // return it
+                yield return current.Value;
+                current = current.Left;
+            }
+        }
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            return GetAscending().GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
         }
     }
 }
